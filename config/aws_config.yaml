@@ -1,0 +1,71 @@
+# AWS Configuration for LogiTrack Linfox DataCore Insights
+aws:
+  region: us-east-1
+  profile: default
+  
+# S3 Configuration
+s3:
+  data_lake_bucket: logitrack-datacore-raw
+  processed_bucket: logitrack-datacore-processed
+  curated_bucket: logitrack-datacore-curated
+  streaming_bucket: logitrack-datacore-streaming
+  
+# Redshift Configuration
+redshift:
+  cluster_identifier: logitrack-redshift-cluster
+  database_name: logitrack_analytics
+  master_username: admin
+  master_password: ""  # Set via environment variable
+  node_type: ra3.xlplus
+  number_of_nodes: 2
+  port: 5439
+  vpc_security_group_ids: []
+  subnet_group_name: logitrack-redshift-subnet-group
+  
+# EMR Configuration
+emr:
+  cluster_name: logitrack-emr-cluster
+  release_label: emr-6.15.0
+  applications:
+    - Name: Spark
+    - Name: Hive
+    - Name: Hue
+  instance_groups:
+    master:
+      instance_type: m5.xlarge
+      instance_count: 1
+    core:
+      instance_type: m5.xlarge
+      instance_count: 2
+    task:
+      instance_type: m5.xlarge
+      instance_count: 1
+  
+# Glue Configuration
+glue:
+  database_name: logitrack_glue_database
+  crawler_name: logitrack-crawler
+  job_name: logitrack-etl-job
+  
+# Lambda Configuration
+lambda:
+  function_name: logitrack-data-ingestion
+  runtime: python3.9
+  timeout: 300
+  memory_size: 512
+  
+# CloudWatch Configuration
+cloudwatch:
+  log_group: /aws/lambda/logitrack-data-ingestion
+  retention_days: 30
+  
+# Athena Configuration
+athena:
+  workgroup: logitrack-workgroup
+  output_location: s3://logitrack-datacore-curated/athena-output/
+  
+# IAM Configuration
+iam:
+  role_name: logitrack-lambda-role
+  policy_name: logitrack-lambda-policy
+

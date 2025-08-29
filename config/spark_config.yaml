@@ -1,0 +1,89 @@
+# Spark Configuration for LogiTrack Linfox DataCore Insights
+spark:
+  # Application Configuration
+  app_name: LogiTrack DataCore Insights
+  master: yarn
+  
+  # Executor Configuration
+  executor:
+    instances: 4
+    cores: 4
+    memory: 8g
+    memory_overhead: 2g
+    
+  # Driver Configuration
+  driver:
+    memory: 4g
+    max_result_size: 2g
+    
+  # Serialization
+  serializer: org.apache.spark.serializer.KryoSerializer
+  kryo:
+    registration_required: false
+    unsafe: true
+    
+  # Memory Management
+  memory:
+    fraction: 0.8
+    storage_fraction: 0.3
+    
+  # Shuffle Configuration
+  shuffle:
+    service: true
+    compress: true
+    file_buffer: 128k
+    
+  # SQL Configuration
+  sql:
+    adaptive:
+      enabled: true
+      coalesce_partitions:
+        enabled: true
+        min_partition_num: 1
+        max_partition_num: 100
+    broadcast_timeout: 300
+    shuffle_partitions: 200
+    
+  # Streaming Configuration
+  streaming:
+    backpressure:
+      enabled: true
+    receiver:
+      write_ack_log: true
+    block_interval: 200ms
+    batch_interval: 5s
+    
+  # Hive Configuration
+  hive:
+    metastore:
+      uris: thrift://localhost:9083
+    warehouse:
+      dir: s3://logitrack-datacore-curated/warehouse/
+      
+  # Delta Lake Configuration
+  delta:
+    logStore:
+      class: org.apache.spark.sql.delta.storage.S3SingleDriverLogStore
+    io:
+      cache:
+        enabled: true
+        max_size: 1000
+        
+  # AWS S3 Configuration
+  hadoop:
+    fs:
+      s3:
+        impl: org.apache.hadoop.fs.s3a.S3AFileSystem
+        aws:
+          access_key: ""  # Set via environment variable
+          secret_key: ""  # Set via environment variable
+        endpoint: s3.amazonaws.com
+        path:
+          style:
+            access: false
+        buffer:
+          dir: /tmp
+        multipart:
+          threshold: 5MB
+          size: 100MB
+
